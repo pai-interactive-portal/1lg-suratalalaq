@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ludo: Surat Al-'Alaq</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100%;
+            color: #333;
+        }
+
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .game-setup {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .player-count-selector {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .player-count-selector select {
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            min-width: 200px;
+        }
+
+        .player-names {
+            margin: 30px 0;
+        }
+
+        .name-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .name-input-group {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .name-input-group h4 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+        }
+
+        .name-input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .name-input-group input:focus {
+            border-color: #4ecdc4;
+            outline: none;
+        }
+
+        .game-board {
+            display: none;
+            padding: 20px;
+        }
+
+        .board-container {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(8, 50px);
+            grid-template-rows: repeat(8, 50px);
+            gap: 2px;
+            background: #2c3e50;
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .cell {
+            width: 50px;
+            height: 50px;
+            background: #ecf0f1;
+            border: 1px solid #bdc3c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            position: relative;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .cell.start {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .cell.finish {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .cell.bonus {
+            background: #f39c12;
+            color: white;
+        }
+
+        .cell.current-player {
+            box-shadow: 0 0 15px #3498db;
+            transform: scale(1.1);
+        }
+
+        .player-piece {
+            position: absolute;
+            font-size: 1.5rem;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .player-piece.moving {
+            animation: stepBounce 0.6s ease;
+        }
+
+        @keyframes stepBounce {
+            0% { transform: scale(1) translateY(0); }
+            25% { transform: scale(1.2) translateY(-15px); }
+            50% { transform: scale(1.1) translateY(-8px); }
+            75% { transform: scale(1.15) translateY(-12px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .game-controls {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .current-player-info {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .dice-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .dice {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border: 3px solid #333;
+            border-radius: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .dice.rolling {
+            animation: roll 1s ease-in-out;
+        }
+
+        @keyframes roll {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(90deg); }
+            50% { transform: rotate(180deg); }
+            75% { transform: rotate(270deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .question-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .question-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .answer-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .answer-btn {
+            padding: 15px;
+            border: 2px solid #3498db;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .answer-btn:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .players-list {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .player-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 10px;
+            background: white;
+            border: 2px solid transparent;
+        }
+
+        .player-status.active {
+            border-color: #4ecdc4;
+            background: #e8f8f7;
+        }
+
+        .winner-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .winner-content {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .winner-content h2 {
+            font-size: 3rem;
+            margin: 0 0 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .board-container {
+                flex-direction: column;
+            }
+            
+            .board {
+                grid-template-columns: repeat(8, 35px);
+                grid-template-rows: repeat(8, 35px);
+            }
+            
+            .cell {
+                width: 35px;
+                height: 35px;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="game-container">
+   <div class="header">
+    <h1 id="gameTitle">Ludo: Surat Al-'Alaq</h1>
+   </div>
+   <div class="game-setup" id="gameSetup">
+    <h2>Pengaturan Permainan</h2>
+    <div class="player-count-selector">
+     <h3>Berapa orang yang akan bermain?</h3><select id="playerCount" onchange="updatePlayerInputs()"> <option value="">Jumlah Pemain</option> <option value="2">2 Pemain</option> <option value="3">3 Pemain</option> <option value="4">4 Pemain</option> <option value="5">5 Pemain</option> <option value="6">6 Pemain</option> </select>
+    </div>
+    <div class="player-names" id="playerNames" style="display: none;">
+     <h3>Siapa saja yang akan bermain?</h3>
+     <div class="name-inputs" id="nameInputs"><!-- Name inputs will be generated here -->
+     </div>
+    </div><button class="btn" onclick="startGame()" id="startBtn" disabled>Mulai</button>
+   </div>
+   <div class="game-board" id="gameBoard">
+    <div class="board-container">
+     <div class="board" id="board"><!-- Board cells will be generated here -->
+     </div>
+     <div class="game-controls">
+      <div class="current-player-info">
+       <h3>Pemain Sekarang:</h3>
+       <div id="currentPlayerDisplay"><span id="currentPlayerName">Pemain 1</span> <span id="currentPlayerAnimal">🦁</span>
+       </div>
+       <p>Posisi: <span id="currentPlayerPosition">0</span></p>
+      </div>
+      <div class="dice-container">
+       <div class="dice" id="dice1">
+        ?
+       </div>
+       <div class="dice" id="dice2">
+        ?
+       </div><br><button class="btn" onclick="rollDice()" id="rollBtn">Lempar Dadu</button>
+      </div>
+      <div class="players-list">
+       <h4>Pemain</h4>
+       <div id="playersStatus"><!-- Player status will be shown here -->
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- Question Modal -->
+  <div class="question-modal" id="questionModal">
+   <div class="question-content">
+    <h3 id="questionType">Pertanyaan:</h3>
+    <div class="question-text" id="questionText"></div>
+    <div class="answer-options" id="answerOptions"></div>
+    <div class="feedback" id="feedback" style="display: none;"></div>
+   </div>
+  </div><!-- Winner Modal -->
+  <div class="winner-modal" id="winnerModal">
+   <div class="winner-content">
+    <h2>🎉 Selamat! 🎉</h2>
+    <p id="winnerText"></p><button class="btn" onclick="resetGame()">Main Lagi</button>
+   </div>
+  </div>
+  <script>
+        // Game configuration
+        const defaultConfig = {
+            game_title: "Ludo: Surat Al-'Alaq",
+            instruction_text: ""
+        };
+
+        let config = { ...defaultConfig };
+
+        // Game state
+        let players = [];
+        let currentPlayerIndex = 0;
+        let gameStarted = false;
+        let diceValue = 0;
+        let waitingForAnswer = false;
+
+        // Player animals for pieces
+        const playerAnimals = ['🦁', '🐯', '🐻', '🦊', '🐺', '🦝'];
+
+        // Board configuration
+        const BOARD_SIZE = 100;
+        const BONUS_CELLS = [8, 15, 23, 31, 38, 45, 52, 59, 66, 73, 80, 87, 92];
+        const boardPath = generateBoardPath();
+
+        // Questions database
+        const questions = [
+            // Basic Numbers (Easy) - Addition and Subtraction up to 50, Spelling up to 100
+            { question: "Surat Al-'Alaq diturunkan di Kota...", options: ["Madinah", "Makkah", "Thaif", "Yaman"], correct: 1, type: "normal" },
+            { question: "Surat Al-'Alaq adalah surat ke...", options: ["100", "96", "89", "55"], correct: 1, type: "normal" },
+            { question: "Surat Al-'Alaq terdiri dari ... ayat.", options: ["19", "15", "10", "25"], correct: 0, type: "normal" },
+            { question: "Ayat pertama Surat Al-'Alaq berisi perintah untuk...", options: ["Berpuasa", "Bersedekah", "Membaca", "Shalat"], correct: 2, type: "normal" },
+            { question: "Kata 'Iqra' memiliki arti...", options: ["Menjauhlah", "Bacalah", "Berdoalah", "Bersyukurlah"], correct: 1, type: "normal" },
+            { question: "Al-'Alaq berarti...", options: ["Segumpal darah", "Setetes air", "Sekepal tanah", "Secercah cahaya"], correct: 0, type: "normal" },
+            { question: "Surat Al-'Alaq termasuk ke dalam golongan surat...", options: ["Madaniyah", "Makkiyah", "Al-Mufassal", "Al-Hasyr"], correct: 1, type: "normal" },
+            { question: "Surat Al-'Alaq diturunkan kepada Nabi Muhammad melalui...", options: ["Malaikat Ridwan", "Malaikat Jibril", "Malaikat Mikail", "Malaikat Israfil"], correct: 1, type: "normal" },
+            { question: "Nabi Muhammad mendapatkan wahyu pertama di...", options: ["Masjidil Haram", "Gua Hira", "Padang Arafah", "Rumah Khadijah"], correct: 1, type: "normal" },
+            { question: "Pesan pokok Surat Al-'Alaq adalah tentang...", options: ["Larangan musyrik", "Keutamaan jihad", "Pentingnya membaca", "Keutamaan ibadah haji"], correct: 2, type: "normal" },
+            { question: "''Bil qalam'' berarti...", options: ["Dengan pena", "Dengan ucapan", "Dengan firman", "Dengan halus"], correct: 0, type: "normal" },
+            { question: "Jumlah ayat yang termasuk wahyu pertama sebanyak...", options: ["3 ayat", "4 ayat", "5 ayat", "6 ayat"], correct: 2, type: "normal" },
+            { question: "Dalam Surat Al-'Alaq, ayat yang melarang manusia bersikap sombong adalah ayat ke...", options: ["12", "10", "7", "5"], correct: 1, type: "normal" },
+            { question: "Surat Al-'Alaq mengajarkan bahwa ilmu itu...", options: ["Hanya untuk ulama", "Hanya untuk orang kaya", "Penting untuk semua manusia", "Tidak diperlukan"], correct: 2, type: "normal" },
+            { question: "Apa yang diciptakan oleh Allah dari segumpal darah?", options: ["Manusia", "Malaikat", "Tanaman", "Hewan"], correct: 0, type: "normal" },
+            { question: "Surat Al-'Alaq dimulai dengan kata...", options: ["Allah", "Insan", "Iqra", "Qalam"], correct: 2, type: "normal" },
+            { question: "Asmaul Husna apa yang terdapat pada ayat pertama Surat Al-'Alaq", options: ["Maha Pencipta", "Maha Besar", "Maha Esa", "Maha Kuasa"], correct: 0, type: "normal" },
+            { question: "Manusia diciptakan dari...", options: ["Secercah cahaya", "Sekepal tanah", "Segumpal darah", "Setitik api"], correct: 2, type: "normal" },
+            { question: "Apa arti kata ''allama''?", options: ["Mengajarkan", "Menghidupkan", "Menyembuhkan", "Menghukum"], correct: 1, type: "normal" },
+            { question: "Allah mengajarkan manusia dengan...", options: ["Pena", "Batu", "Kayu", "Kertas"], correct: 0, type: "normal" },
+            { question: "Surat Al-'Alaq Ayat 1-5 menunjukkan pentingnya...", options: ["Istirahat", "Olahraga", "Belajar", "Belanja"], correct: 2, type: "normal" },
+            { question: "Belajar merupakan bagian dari...", options: ["Hal sia-sia", "Hobi", "Perintah Allah", "Hukuman"], correct: 2, type: "normal" },
+            { question: "Kata ''rabb'' berarti...", options: ["Raja", "Tuhan", "Guru", "Sahabat"], correct: 1, type: "normal" },
+            { question: "Kata ''al-insan'' berarti...", options: ["Manusia", "Malaikat", "Jin", "Hewan"], correct: 0, type: "normal" },
+            { question: "Sebelum belajar, hendaknya kita...", options: ["Mandi bersih", "Mengucap bismillah", "Makan-minum", "Tidur cukup"], correct: 1, type: "normal" },
+            { question: "Dengan ilmu, manusia dapat...", options: ["Dekat dengan Allah", "Mengalahkan lawan", "Kaya raya", "Dapat kekuasaan"], correct: 2, type: "normal" },
+            { question: "Allah mengajarkan manusia apa yang...", options: ["Tidak baik", "Bermanfaat", "Tidak diketahui", "Dibutuhkan"], correct: 2, type: "normal" },
+            { question: "Surat Al-'Alaq ayat 1-5 adalah pedoman agar manusia...", options: ["Bergaul", "Berilmu", "Berpasrah", "Berguna"], correct: 1, type: "normal" },
+            { question: "Asmaul Husna yang terdapat pada ayat 3 Surat Al-'Alaq adalah...", options: ["Maha Besar", "Maha Mulia", "Maha Kuasa", "Maha Esa"], correct: 1, type: "normal" },
+            { question: "Surat Al-'Alaq ayat 1-5 mendorong kita untuk...", options: ["Rajin menabung", "Ikhlas menolong", "Gemar membaca", "Jadi orang kaya"], correct: 2, type: "normal" },
+            { question: "Asmaul Husna apa yang terdapat pada ayat 4-5 Surat Al-'Alaq?", options: ["Maha Melindungi", "Maha Mengetahui", "Maha Mendengar", "Maha Memelihara"], correct: 1, type: "normal" },
+
+            // Bonus Questions - Spelling up to 100, harder math
+            { question: "Berapakah jumlah huruf Qalqalah?", options: ["5", "6", "7", "8"], correct: 0, type: "bonus" },
+            { question: "Bunyi Qalqalah muncul jika hurufnya...", options: ["Mati/sukun", "Diberi tasydid", "Dibaca panjang", "Tanpa harakat"], correct: 0, type: "bonus" },
+            { question: "Qalqalah yang terletak di akhir bacaan disebut Qalqalah...", options: ["Kubra", "Sughra", "Gunnah", "Bilagunnah"], correct: 0, type: "bonus" },
+            { question: "Contoh huruf Qalqalah adalah...", options: ["Nun", "Ba", "Sin", "Shad"], correct: 1, type: "bonus" },
+            { question: "Jika huruf Qalqalah berada di tengah kata, maka disebut Qalqalah", options: ["Kubra", "Sughra", "Gunnah", "Bilagunnah"], correct: 1, type: "bonus" },
+            { question: "Apa arti Qalqalah?", options: ["Menghilangkan bacaan", "Memperjelas bacaan", "Memanjangkan bacaan", "Memantulkan bacaan"], correct: 3, type: "bonus" },
+            { question: "Qalqalah Kubra adalah Qalqalah yang suara bacaannya...", options: ["Rendah", "Hilang", "Kuat", "Lemah"], correct: 2, type: "bonus" },
+            { question: "Berikut ini yang bukan huruf Qalqalah adalah...", options: ["Qaf", "Jim", "Ra", "Ba"], correct: 2, type: "bonus" },
+            { question: "Qalqalah Sughra terjadi jika huruf Qalqalah...", options: ["Berada di akhir ayat", "Berharakat kasrah", "Berada di tengah ayat", "Dibaca panjang"], correct: 2, type: "bonus" },
+            { question: "Apa huruf Qalqalah yang paling kuat bunyinya?", options: ["Ba", "Dal", "Qaf", "Jim"], correct: 2, type: "bonus" },
+            { question: "Qalqalah Sughra adalah Qalqalah yang suara bacaannya...", options: ["Pendek", "Panjang", "Lemah", "Kuat"], correct: 2, type: "bonus" },
+            { question: "Ayat ''iqra bismirabbikal akram'' mengandung bacaan Qalqalah...", options: ["Kubra", "Pendek", "Sughra", "Panjang"], correct: 2, type: "bonus" },
+            { question: "Ayat ''qul huwallaahu ahad'' mengandung bacaan Qalqalah...", options: ["Panjang", "Sughra", "Kubra", "Pendek"], correct: 2, type: "bonus" },
+            { question: "Qalqalah Kubra terjadi jika huruf Qalqalah...", options: ["Disukunkan", "Dipanjangkan", "Diwaqafkan", "Digunnahkan"], correct: 2, type: "bonus" },
+            { question: "Bacaan Qalqalah dibagi menjadi...", options: ["Tiga", "Enam", "Dua", "Empat"], correct: 2, type: "bonus" }
+        ];
+
+        let usedQuestions = [];
+        let shuffledQuestions = [];
+        let shuffledBonusCells = [];
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function generateRandomBonusCells() {
+            // Generate random bonus cell positions (excluding start and finish positions)
+            const availablePositions = [];
+            for (let i = 5; i < boardPath.length - 10; i++) {
+                availablePositions.push(i);
+            }
+            
+            // Shuffle and take 13 positions for bonus cells
+            const shuffled = shuffleArray(availablePositions);
+            return shuffled.slice(0, 13);
+        }
+
+        function generateBoardPath() {
+            const path = [];
+            // Bottom row (left to right)
+            for (let i = 0; i < 8; i++) {
+                path.push({ row: 7, col: i });
+            }
+            // Right column (bottom to top)
+            for (let i = 6; i >= 0; i--) {
+                path.push({ row: i, col: 7 });
+            }
+            // Top row (right to left)
+            for (let i = 6; i >= 0; i--) {
+                path.push({ row: 0, col: i });
+            }
+            // Left column (top to bottom)
+            for (let i = 1; i < 7; i++) {
+                path.push({ row: i, col: 0 });
+            }
+            // Inner path
+            for (let i = 1; i < 7; i++) {
+                path.push({ row: 6, col: i });
+            }
+            for (let i = 5; i >= 1; i--) {
+                path.push({ row: i, col: 6 });
+            }
+            for (let i = 5; i >= 1; i--) {
+                path.push({ row: 1, col: i });
+            }
+            for (let i = 2; i < 6; i++) {
+                path.push({ row: i, col: 1 });
+            }
+            // Continue inner spiral
+            for (let i = 2; i < 6; i++) {
+                path.push({ row: 5, col: i });
+            }
+            for (let i = 4; i >= 2; i--) {
+                path.push({ row: i, col: 5 });
+            }
+            for (let i = 4; i >= 2; i--) {
+                path.push({ row: 2, col: i });
+            }
+            for (let i = 3; i < 5; i++) {
+                path.push({ row: i, col: 2 });
+            }
+            // Center finish area (4 unique cells in 2x2 formation)
+            path.push({ row: 3, col: 3 }); // Finish 1 - 🍕
+            path.push({ row: 3, col: 4 }); // Finish 2 - 🍔
+            path.push({ row: 4, col: 3 }); // Finish 3 - 🍰
+            path.push({ row: 4, col: 4 }); // Finish 4 - 🍎
+            
+            return path;
+        }
+
+        function initializeGame() {
+            // Initialize shuffled questions and bonus cells
+            shuffledQuestions = shuffleArray(questions);
+            shuffledBonusCells = generateRandomBonusCells();
+            generateBoard();
+        }
+
+        function updatePlayerInputs() {
+            const playerCount = document.getElementById('playerCount').value;
+            const playerNames = document.getElementById('playerNames');
+            const nameInputs = document.getElementById('nameInputs');
+            
+            if (playerCount) {
+                playerNames.style.display = 'block';
+                nameInputs.innerHTML = '';
+                
+                for (let i = 0; i < parseInt(playerCount); i++) {
+                    const inputGroup = document.createElement('div');
+                    inputGroup.className = 'name-input-group';
+                    inputGroup.innerHTML = `
+                        <h4>Pemain ${i + 1} ${playerAnimals[i]}</h4>
+                        <input type="text" placeholder="Masukkan nama pemain" id="playerName${i}" maxlength="15" oninput="updateStartButton()">
+                    `;
+                    nameInputs.appendChild(inputGroup);
+                }
+            } else {
+                playerNames.style.display = 'none';
+            }
+            
+            updateStartButton();
+        }
+
+        function updateStartButton() {
+            const startBtn = document.getElementById('startBtn');
+            const playerCount = document.getElementById('playerCount').value;
+            
+            if (!playerCount) {
+                startBtn.disabled = true;
+                return;
+            }
+            
+            let validPlayers = 0;
+            for (let i = 0; i < parseInt(playerCount); i++) {
+                const nameInput = document.getElementById(`playerName${i}`);
+                if (nameInput && nameInput.value.trim()) {
+                    validPlayers++;
+                }
+            }
+            
+            startBtn.disabled = validPlayers < parseInt(playerCount);
+        }
+
+        function startGame() {
+            const playerCount = document.getElementById('playerCount').value;
+            
+            // Collect player data
+            players = [];
+            for (let i = 0; i < parseInt(playerCount); i++) {
+                const nameInput = document.getElementById(`playerName${i}`);
+                
+                if (nameInput && nameInput.value.trim()) {
+                    players.push({
+                        name: nameInput.value.trim(),
+                        animal: playerAnimals[i],
+                        position: 0,
+                        id: i
+                    });
+                }
+            }
+            
+            gameStarted = true;
+            currentPlayerIndex = 0;
+            
+            document.getElementById('gameSetup').style.display = 'none';
+            document.getElementById('gameBoard').style.display = 'block';
+            
+            updateGameDisplay();
+            updatePlayersStatus();
+        }
+
+        function generateBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.id = `cell-${row}-${col}`;
+                    
+                    // Find position in path
+                    const pathIndex = boardPath.findIndex(p => p.row === row && p.col === col);
+                    
+                    if (pathIndex === 0) {
+                        cell.classList.add('start');
+                        cell.textContent = 'Mulai';
+                    } else if (pathIndex >= boardPath.length - 4 && pathIndex <= boardPath.length - 1) {
+                        cell.classList.add('finish');
+                        const finishIcons = ['🍕', '🍔', '🍰', '🍎'];
+                        cell.textContent = finishIcons[pathIndex - (boardPath.length - 4)];
+                    } else if (shuffledBonusCells.includes(pathIndex)) {
+                        cell.classList.add('bonus');
+                        cell.textContent = '★';
+                    } else if (pathIndex >= 0) {
+                        // Add directional arrows based on path flow
+                        const nextIndex = pathIndex + 1;
+                        if (nextIndex < boardPath.length) {
+                            const current = boardPath[pathIndex];
+                            const next = boardPath[nextIndex];
+                            
+                            if (next.col > current.col) cell.textContent = '→';
+                            else if (next.col < current.col) cell.textContent = '←';
+                            else if (next.row > current.row) cell.textContent = '↓';
+                            else if (next.row < current.row) cell.textContent = '↑';
+                        }
+                    }
+                    
+                    board.appendChild(cell);
+                }
+            }
+        }
+
+        function updateGameDisplay() {
+            const currentPlayer = players[currentPlayerIndex];
+            document.getElementById('currentPlayerName').textContent = currentPlayer.name;
+            document.getElementById('currentPlayerAnimal').textContent = currentPlayer.animal;
+            document.getElementById('currentPlayerPosition').textContent = currentPlayer.position;
+            
+            // Update board display
+            updateBoardDisplay();
+        }
+
+        function updateBoardDisplay() {
+            // Clear all player pieces
+            document.querySelectorAll('.player-piece').forEach(piece => piece.remove());
+            document.querySelectorAll('.cell').forEach(cell => cell.classList.remove('current-player'));
+            
+            // Place all players on board
+            players.forEach(player => {
+                if (player.position < boardPath.length) {
+                    const pathPos = boardPath[player.position];
+                    const cell = document.getElementById(`cell-${pathPos.row}-${pathPos.col}`);
+                    
+                    const piece = document.createElement('div');
+                    piece.className = 'player-piece';
+                    piece.textContent = player.animal;
+                    piece.title = player.name;
+                    
+                    cell.appendChild(piece);
+                    
+                    if (player === players[currentPlayerIndex]) {
+                        cell.classList.add('current-player');
+                    }
+                }
+            });
+        }
+
+        function updatePlayersStatus() {
+            const playersStatus = document.getElementById('playersStatus');
+            playersStatus.innerHTML = '';
+            
+            players.forEach((player, index) => {
+                const status = document.createElement('div');
+                status.className = `player-status ${index === currentPlayerIndex ? 'active' : ''}`;
+                status.innerHTML = `
+                    <span>${player.animal} ${player.name}</span>
+                    <span>Posisi: ${player.position}</span>
+                `;
+                playersStatus.appendChild(status);
+            });
+        }
+
+        function rollDice() {
+            if (waitingForAnswer) return;
+            
+            const dice1 = document.getElementById('dice1');
+            const dice2 = document.getElementById('dice2');
+            const rollBtn = document.getElementById('rollBtn');
+            
+            rollBtn.disabled = true;
+            dice1.classList.add('rolling');
+            dice2.classList.add('rolling');
+            
+            // Animate dice roll
+            let rollCount = 0;
+            const rollInterval = setInterval(() => {
+                dice1.textContent = Math.floor(Math.random() * 6) + 1;
+                dice2.textContent = Math.floor(Math.random() * 6) + 1;
+                rollCount++;
+                
+                if (rollCount > 10) {
+                    clearInterval(rollInterval);
+                    const dice1Value = Math.floor(Math.random() * 6) + 1;
+                    const dice2Value = Math.floor(Math.random() * 6) + 1;
+                    diceValue = dice1Value + dice2Value;
+                    
+                    dice1.textContent = dice1Value;
+                    dice2.textContent = dice2Value;
+                    dice1.classList.remove('rolling');
+                    dice2.classList.remove('rolling');
+                    
+                    // Show question
+                    showQuestion();
+                }
+            }, 100);
+        }
+
+        function showQuestion() {
+            waitingForAnswer = true;
+            
+            // Get available questions from shuffled array
+            const availableQuestions = shuffledQuestions.filter(q => 
+                !usedQuestions.includes(q) && q.type === 'normal'
+            );
+            
+            if (availableQuestions.length === 0) {
+                // Reset used questions and reshuffle if all are used
+                usedQuestions = [];
+                shuffledQuestions = shuffleArray(questions);
+            }
+            
+            const question = availableQuestions[0]; // Take first available from shuffled array
+            usedQuestions.push(question);
+            
+            document.getElementById('questionType').textContent = 'Pertanyaan:';
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('answerOptions');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = option;
+                btn.onclick = () => answerQuestion(index, question.correct);
+                optionsContainer.appendChild(btn);
+            });
+            
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('questionModal').style.display = 'flex';
+        }
+
+        function answerQuestion(selectedIndex, correctIndex) {
+            const feedback = document.getElementById('feedback');
+            const isCorrect = selectedIndex === correctIndex;
+            
+            if (isCorrect) {
+                feedback.textContent = 'Benar! Kamu boleh melangkah.';
+                feedback.className = 'feedback correct';
+            } else {
+                feedback.textContent = 'Salah! Kamu diam di tempat.';
+                feedback.className = 'feedback incorrect';
+            }
+            
+            feedback.style.display = 'block';
+            
+            // Disable answer buttons
+            document.querySelectorAll('.answer-btn').forEach(btn => btn.disabled = true);
+            
+            setTimeout(() => {
+                document.getElementById('questionModal').style.display = 'none';
+                
+                if (isCorrect) {
+                    movePlayer();
+                } else {
+                    nextTurn();
+                }
+            }, 2000);
+        }
+
+        function movePlayer() {
+            const currentPlayer = players[currentPlayerIndex];
+            const startPosition = currentPlayer.position;
+            const targetPosition = Math.min(startPosition + diceValue, boardPath.length - 1);
+            
+            // Animate step by step movement
+            animatePlayerMovement(currentPlayer, startPosition, targetPosition, () => {
+                // Check if landing on another player
+                const playersOnNewPosition = players.filter(p => p.position === targetPosition && p !== currentPlayer);
+                if (playersOnNewPosition.length > 0) {
+                    // Send other players back to start
+                    playersOnNewPosition.forEach(p => {
+                        p.position = 0;
+                        setTimeout(() => {
+                            showNotification(`${p.animal} ${p.name} kembali ke tempat semula!`, 'warning');
+                        }, 500);
+                    });
+                    updateBoardDisplay();
+                }
+                
+                // Check for bonus cell
+                if (shuffledBonusCells.includes(targetPosition) && targetPosition < boardPath.length - 1) {
+                    setTimeout(() => {
+                        showBonusQuestion();
+                    }, 1000);
+                } else {
+                    // Check for win
+                    if (targetPosition === boardPath.length - 1) {
+                        setTimeout(() => {
+                            showWinner();
+                        }, 1000);
+                    } else {
+                        nextTurn();
+                    }
+                }
+                
+                updatePlayersStatus();
+            });
+        }
+
+        function animatePlayerMovement(player, startPos, endPos, callback) {
+            let currentPos = startPos;
+            
+            function moveOneStep() {
+                if (currentPos >= endPos) {
+                    callback();
+                    return;
+                }
+                
+                currentPos++;
+                player.position = currentPos;
+                
+                // Update display and add bounce animation
+                updateBoardDisplay();
+                
+                // Add bounce animation to the moving piece
+                const pathPos = boardPath[currentPos];
+                const cell = document.getElementById(`cell-${pathPos.row}-${pathPos.col}`);
+                const piece = cell.querySelector('.player-piece');
+                if (piece) {
+                    piece.classList.add('moving');
+                    setTimeout(() => {
+                        piece.classList.remove('moving');
+                    }, 600);
+                }
+                
+                // Continue to next step
+                setTimeout(moveOneStep, 400);
+            }
+            
+            moveOneStep();
+        }
+
+        function showBonusQuestion() {
+            // Get available bonus questions from shuffled array
+            const availableBonusQuestions = shuffledQuestions.filter(q => 
+                !usedQuestions.includes(q) && q.type === 'bonus'
+            );
+            
+            if (availableBonusQuestions.length === 0) {
+                nextTurn();
+                return;
+            }
+            
+            const question = availableBonusQuestions[0]; // Take first available from shuffled array
+            usedQuestions.push(question);
+            
+            document.getElementById('questionType').textContent = 'Pertanyaan Bonus! (+5 langkah)';
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('answerOptions');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = option;
+                btn.onclick = () => answerBonusQuestion(index, question.correct);
+                optionsContainer.appendChild(btn);
+            });
+            
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('questionModal').style.display = 'flex';
+        }
+
+        function answerBonusQuestion(selectedIndex, correctIndex) {
+            const feedback = document.getElementById('feedback');
+            const isCorrect = selectedIndex === correctIndex;
+            
+            if (isCorrect) {
+                feedback.textContent = 'Luar Biasa! Kamu dapat 5 langkah tambahan!';
+                feedback.className = 'feedback correct';
+            } else {
+                feedback.textContent = 'Salah! Kamu diam di tempat!';
+                feedback.className = 'feedback incorrect';
+            }
+            
+            feedback.style.display = 'block';
+            
+            // Disable answer buttons
+            document.querySelectorAll('.answer-btn').forEach(btn => btn.disabled = true);
+            
+            setTimeout(() => {
+                document.getElementById('questionModal').style.display = 'none';
+                
+                if (isCorrect) {
+                    const currentPlayer = players[currentPlayerIndex];
+                    const startPosition = currentPlayer.position;
+                    const newPosition = Math.min(startPosition + 5, boardPath.length - 1);
+                    
+                    // Animate bonus movement step by step
+                    animatePlayerMovement(currentPlayer, startPosition, newPosition, () => {
+                        // Check if landing on another player
+                        const playersOnNewPosition = players.filter(p => p.position === newPosition && p !== currentPlayer);
+                        if (playersOnNewPosition.length > 0) {
+                            playersOnNewPosition.forEach(p => {
+                                p.position = 0;
+                                setTimeout(() => {
+                                    showNotification(`${p.animal} ${p.name} kembali ke tempat semula!`, 'warning');
+                                }, 500);
+                            });
+                            updateBoardDisplay();
+                        }
+                        
+                        updatePlayersStatus();
+                        
+                        // Check for win
+                        if (newPosition === boardPath.length - 1) {
+                            setTimeout(() => {
+                                showWinner();
+                            }, 1000);
+                            return;
+                        }
+                        
+                        // Continue to next turn after bonus movement
+                        nextTurn();
+                    });
+                    return; // Exit early to prevent nextTurn() from being called
+                }
+                
+                nextTurn();
+            }, 2000);
+        }
+
+        function nextTurn() {
+            waitingForAnswer = false;
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            document.getElementById('rollBtn').disabled = false;
+            
+            const currentPlayer = players[currentPlayerIndex];
+            showNotification(`Giliran ${currentPlayer.animal} ${currentPlayer.name} melempar dadu!`, 'info');
+            
+            updateGameDisplay();
+            updatePlayersStatus();
+        }
+
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(n => n.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            // Style the notification
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 10px;
+                font-weight: bold;
+                z-index: 1500;
+                animation: slideIn 0.3s ease;
+                max-width: 300px;
+                word-wrap: break-word;
+            `;
+            
+            if (type === 'warning') {
+                notification.style.background = '#ff6b6b';
+                notification.style.color = 'white';
+            } else if (type === 'info') {
+                notification.style.background = '#4ecdc4';
+                notification.style.color = 'white';
+            } else if (type === 'winner') {
+                notification.style.background = 'linear-gradient(45deg, #ff6b6b, #4ecdc4)';
+                notification.style.color = 'white';
+                notification.style.fontSize = '1.2rem';
+                notification.style.boxShadow = '0 10px 30px rgba(0,0,0,0.3)';
+            }
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        function showWinner() {
+            const winner = players[currentPlayerIndex];
+            
+            // Show immediate notification
+            showNotification(`🎉 ${winner.animal} ${winner.name} berhasil mencapai tujuan! 🎉`, 'winner');
+            
+            // Show winner modal after a short delay
+            setTimeout(() => {
+                document.getElementById('winnerText').innerHTML = `
+                    ${winner.animal} <strong>${winner.name}</strong> memenangkan permainan!<br>
+                    Selamat!<br><br>
+                    🏆 Kerja Bagus! Kamu telah berhasil memenangkan permainan! 🏆
+                `;
+                document.getElementById('winnerModal').style.display = 'flex';
+            }, 1500);
+        }
+
+        function resetGame() {
+            gameStarted = false;
+            players = [];
+            currentPlayerIndex = 0;
+            diceValue = 0;
+            waitingForAnswer = false;
+            usedQuestions = [];
+            
+            // Reshuffle questions and regenerate bonus cells for new game
+            shuffledQuestions = shuffleArray(questions);
+            shuffledBonusCells = generateRandomBonusCells();
+            
+            document.getElementById('winnerModal').style.display = 'none';
+            document.getElementById('gameBoard').style.display = 'none';
+            document.getElementById('gameSetup').style.display = 'block';
+            
+            // Reset form
+            document.getElementById('playerCount').value = '';
+            document.getElementById('playerNames').style.display = 'none';
+            document.getElementById('nameInputs').innerHTML = '';
+            
+            document.getElementById('dice1').textContent = '?';
+            document.getElementById('dice2').textContent = '?';
+            
+            // Regenerate board with new bonus positions
+            generateBoard();
+            
+            updateStartButton();
+        }
+
+        // Element SDK implementation
+        async function onConfigChange(newConfig) {
+            config = { ...config, ...newConfig };
+            
+            // Update UI elements
+            const titleElement = document.getElementById('gameTitle');
+            const instructionElement = document.getElementById('instructionText');
+            
+            if (titleElement) {
+                titleElement.textContent = config.game_title || defaultConfig.game_title;
+            }
+            
+            if (instructionElement) {
+                instructionElement.textContent = config.instruction_text || defaultConfig.instruction_text;
+            }
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["game_title", config.game_title || defaultConfig.game_title],
+                ["instruction_text", config.instruction_text || defaultConfig.instruction_text]
+            ]);
+        }
+
+        // Initialize Element SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+
+        // Initialize game when page loads
+        document.addEventListener('DOMContentLoaded', initializeGame);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99eddf94d51ee9d8',t:'MTc2MzIwMDUzMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
